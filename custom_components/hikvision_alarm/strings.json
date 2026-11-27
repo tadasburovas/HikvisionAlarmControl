@@ -1,0 +1,81 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hikvision NVR",
+        "description": "Use a dedicated NVR user with the Remote: Parameters Settings permission. The port is 80 for HTTP and usually 443 for HTTPS.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "Use HTTPS",
+          "verify_ssl": "Verify SSL certificate",
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "verify_ssl": "Turn off to trust a self-signed or otherwise untrusted certificate. Only applies with HTTPS."
+        }
+      },
+      "review": {
+        "title": "Events to arm/disarm",
+        "description": "The switch will arm and disarm Hik-Connect push for the events that are armed on the NVR right now:\n\n{summary}\n\nDetection settings are not changed, only whether these events notify Hik-Connect. Tick the box below to choose different events, otherwise just continue.",
+        "data": { "customize": "Choose the events myself" }
+      },
+      "triggers": {
+        "title": "Choose events",
+        "description": "Tick the events whose Hik-Connect push this switch should turn on and off. Each entry is an event type and a camera.\n\n**What the types mean**\n- **Intrusion**: a person or vehicle enters a zone (AcuSense, the usual choice)\n- **Motion**: general motion detection\n- **Line crossing / Region entrance / Region exiting**: other smart events, only if you use them\n- **Tamper**: camera covered or moved\n- **Video loss**: camera offline\n- **Scene change**: view of the camera changed\n\n**Tips**\n- Preselected are the events that notify Hik-Connect on the NVR right now. If nothing is preselected, the NVR is currently disarmed: arm it first, or tick what you use.\n- Ticking an event that was not armed before will start sending push for it when you arm.\n- An event whose detection is turned off on the camera never fires, so ticking it has no effect.\n- Cameras that are offline do not appear in the list.",
+        "data": { "triggers": "Events" }
+      },
+      "reconfigure": {
+        "title": "Hikvision NVR connection",
+        "description": "Change the address, HTTPS settings or credentials of this NVR.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "ssl": "Use HTTPS",
+          "verify_ssl": "Verify SSL certificate",
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "verify_ssl": "Turn off to trust a self-signed or otherwise untrusted certificate. Only applies with HTTPS."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to the NVR again",
+        "description": "The NVR rejected the saved credentials. Enter the current ones.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the NVR",
+      "invalid_auth": "Invalid username or password (the username is case-sensitive)",
+      "no_permission": "The NVR user lacks permissions",
+      "ssl_error": "TLS/certificate error. Check the port, or turn off \"Verify SSL certificate\" to trust an untrusted certificate",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This NVR is already configured",
+      "wrong_device": "This is a different NVR than the one originally configured",
+      "reconfigure_successful": "Connection settings updated",
+      "reauth_successful": "Signed in again"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Events to arm/disarm",
+        "data": { "triggers": "Events" }
+      }
+    },
+    "abort": { "cannot_connect": "Cannot connect to the NVR" }
+  },
+  "entity": {
+    "switch": {
+      "notifications": { "name": "Hik-Connect notifications" }
+    }
+  }
+}
