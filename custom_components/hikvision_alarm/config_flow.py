@@ -17,6 +17,11 @@ from homeassistant.const import (
 )
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from . import client_from_data, selected_triggers
 from .api import (
@@ -28,6 +33,8 @@ from .api import (
 )
 from .const import CONF_TRIGGERS, DEFAULT_PORT, DOMAIN, EVENT_NAMES
 
+PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+
 
 def _connection_schema() -> vol.Schema:
     return vol.Schema(
@@ -37,7 +44,7 @@ def _connection_schema() -> vol.Schema:
             vol.Required(CONF_SSL, default=False): bool,
             vol.Required(CONF_VERIFY_SSL, default=True): bool,
             vol.Required(CONF_USERNAME): str,
-            vol.Required(CONF_PASSWORD): str,
+            vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
         }
     )
 
@@ -197,7 +204,7 @@ class HikNvrArmConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_USERNAME, default=entry.data[CONF_USERNAME]): str,
-                    vol.Required(CONF_PASSWORD): str,
+                    vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
                 }
             ),
             errors=errors,

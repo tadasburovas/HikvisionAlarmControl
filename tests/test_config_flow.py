@@ -283,3 +283,20 @@ def test_unknown_event_types_keep_their_raw_name() -> None:
 
     assert _trigger_options(triggers, {}) == {"x-1": "mysteryEvent - Channel 3"}
     assert _summary(triggers, {3: "Porch"}) == "- **mysteryEvent**: Porch"
+
+
+async def test_password_fields_are_masked(
+    hass: HomeAssistant, session, entry: MockConfigEntry
+) -> None:
+    """The password is typed into a password field in setup, reconfigure and reauth."""
+    entry.add_to_hass(hass)
+    forms = [
+        await _start(hass),
+        await entry.start_reconfigure_flow(hass),
+        await entry.start_reauth_flow(hass),
+    ]
+
+    for form in forms:
+        [key] = [k for k in form["data_schema"].schema if k == CONF_PASSWORD]
+        selector = form["data_schema"].schema[key]
+        assert selector.config["type"] == "password"
