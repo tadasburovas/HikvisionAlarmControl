@@ -66,7 +66,6 @@ Tested on a **Hikvision DS-7608NI-M2/8P** NVR, firmware V5.04.087. Other Hikvisi
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tadasburovas&repository=HikvisionAlarmControl&category=integration)
 
 1. Open HACS, search for **Hikvision Alarm Control** and install it.
-   Until it is listed in the default catalog: **Add from link** (custom repository) → `tadasburovas/HikvisionAlarmControl`, type **Integration**.
 2. Restart Home Assistant.
 3. *Settings → Devices & services → Add integration → Hikvision Alarm Control*.
 
