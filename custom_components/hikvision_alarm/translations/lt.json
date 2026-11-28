@@ -1,0 +1,91 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hikvision NVR",
+        "description": "Naudokite atskirą NVR naudotoją su teise „Remote: Parameters Settings“. Prievadas 80 HTTP ir dažniausiai 443 HTTPS.",
+        "data": {
+          "host": "Serveris (host)",
+          "port": "Prievadas",
+          "ssl": "Naudoti HTTPS",
+          "verify_ssl": "Tikrinti SSL sertifikatą",
+          "username": "Naudotojo vardas",
+          "password": "Slaptažodis"
+        },
+        "data_description": {
+          "verify_ssl": "Išjunkite, jei NVR naudoja savarankiškai pasirašytą ar kitaip nepatikimą sertifikatą. Taikoma tik su HTTPS."
+        }
+      },
+      "review": {
+        "title": "Įvykiai įjungimui / išjungimui",
+        "description": "Jungiklis įjungs ir išjungs „Hik-Connect“ pranešimus tiems įvykiams, kurie dabar yra įjungti NVR:\n\n{summary}\n\nAptikimo nustatymai nekeičiami, keičiama tik tai, ar šie įvykiai siunčia pranešimus į „Hik-Connect“. Pažymėkite žemiau, jei norite pasirinkti kitus įvykius, kitu atveju tęskite.",
+        "data": {
+          "customize": "Pasirinksiu įvykius pats"
+        }
+      },
+      "triggers": {
+        "title": "Pasirinkite įvykius",
+        "description": "Pažymėkite įvykius, kurių „Hik-Connect“ pranešimus šis jungiklis turi įjungti ir išjungti. Kiekvienas įrašas yra įvykio tipas ir kamera.\n\n**Tipų reikšmės**\n- **Intrusion** (įsibrovimas): žmogus ar transporto priemonė patenka į zoną (AcuSense, dažniausias pasirinkimas)\n- **Motion** (judesys): bendras judesio aptikimas\n- **Line crossing / Region entrance / Region exiting**: kiti išmanieji įvykiai, tik jei juos naudojate\n- **Tamper** (kameros trikdymas): kamera uždengta ar pasukta\n- **Video loss** (vaizdo praradimas): kamera neprisijungusi\n- **Scene change** (scenos pasikeitimas): pasikeitė kameros vaizdas\n\n**Patarimai**\n- Iš anksto pažymėti įvykiai, kurie dabar siunčia pranešimus į „Hik-Connect“. Jei nieko nepažymėta, NVR dabar išjungtas: pirmiausia jį įjunkite arba pažymėkite tai, ką naudojate.\n- Pažymėjus įvykį, kuris anksčiau nebuvo įjungtas, įjungus bus pradėti siųsti pranešimai.\n- Įvykis, kurio aptikimas kameroje išjungtas, niekada nesuveikia, todėl jo pažymėjimas nieko nekeičia.\n- Neprisijungusios kameros sąraše nerodomos.",
+        "data": {
+          "triggers": "Įvykiai"
+        }
+      },
+      "reconfigure": {
+        "title": "Hikvision NVR ryšys",
+        "description": "Pakeiskite šio NVR adresą, HTTPS nustatymus ar prisijungimo duomenis.",
+        "data": {
+          "host": "Serveris (host)",
+          "port": "Prievadas",
+          "ssl": "Naudoti HTTPS",
+          "verify_ssl": "Tikrinti SSL sertifikatą",
+          "username": "Naudotojo vardas",
+          "password": "Slaptažodis"
+        },
+        "data_description": {
+          "verify_ssl": "Išjunkite, jei NVR naudoja savarankiškai pasirašytą ar kitaip nepatikimą sertifikatą. Taikoma tik su HTTPS."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Prisijunkite prie NVR iš naujo",
+        "description": "NVR atmetė išsaugotus prisijungimo duomenis. Įveskite dabartinius.",
+        "data": {
+          "username": "Naudotojo vardas",
+          "password": "Slaptažodis"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nepavyko prisijungti prie NVR",
+      "invalid_auth": "Neteisingas naudotojo vardas ar slaptažodis (naudotojo vardas skiria didžiąsias ir mažąsias raides)",
+      "no_permission": "NVR naudotojui trūksta teisių",
+      "ssl_error": "TLS / sertifikato klaida. Patikrinkite prievadą arba išjunkite „Tikrinti SSL sertifikatą“, kad būtų pasitikimas nepatikimas sertifikatas",
+      "unknown": "Netikėta klaida"
+    },
+    "abort": {
+      "already_configured": "Šis NVR jau sukonfigūruotas",
+      "wrong_device": "Tai kitas NVR nei pradžioje sukonfigūruotas",
+      "reconfigure_successful": "Ryšio nustatymai atnaujinti",
+      "reauth_successful": "Prisijungta iš naujo"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Įvykiai įjungimui / išjungimui",
+        "data": {
+          "triggers": "Įvykiai"
+        }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Nepavyko prisijungti prie NVR"
+    }
+  },
+  "entity": {
+    "switch": {
+      "notifications": {
+        "name": "„Hik-Connect“ pranešimai"
+      }
+    }
+  }
+}
