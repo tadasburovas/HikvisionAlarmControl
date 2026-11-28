@@ -5,7 +5,7 @@
         "title": "Hikvision NVR",
         "description": "Naudokite atskirą NVR naudotoją su teise „Remote: Parameters Settings“. Prievadas 80 HTTP ir dažniausiai 443 HTTPS.",
         "data": {
-          "host": "Serveris (host)",
+          "host": "Adresas",
           "port": "Prievadas",
           "ssl": "Naudoti HTTPS",
           "verify_ssl": "Tikrinti SSL sertifikatą",
@@ -17,7 +17,7 @@
         }
       },
       "review": {
-        "title": "Įvykiai įjungimui / išjungimui",
+        "title": "Kuriuos įvykius įjungti / išjungti",
         "description": "Jungiklis įjungs ir išjungs „Hik-Connect“ pranešimus tiems įvykiams, kurie dabar yra įjungti NVR:\n\n{summary}\n\nAptikimo nustatymai nekeičiami, keičiama tik tai, ar šie įvykiai siunčia pranešimus į „Hik-Connect“. Pažymėkite žemiau, jei norite pasirinkti kitus įvykius, kitu atveju tęskite.",
         "data": {
           "customize": "Pasirinksiu įvykius pats"
@@ -25,7 +25,7 @@
       },
       "triggers": {
         "title": "Pasirinkite įvykius",
-        "description": "Pažymėkite įvykius, kurių „Hik-Connect“ pranešimus šis jungiklis turi įjungti ir išjungti. Kiekvienas įrašas yra įvykio tipas ir kamera.\n\n**Tipų reikšmės**\n- **Intrusion** (įsibrovimas): žmogus ar transporto priemonė patenka į zoną (AcuSense, dažniausias pasirinkimas)\n- **Motion** (judesys): bendras judesio aptikimas\n- **Line crossing / Region entrance / Region exiting**: kiti išmanieji įvykiai, tik jei juos naudojate\n- **Tamper** (kameros trikdymas): kamera uždengta ar pasukta\n- **Video loss** (vaizdo praradimas): kamera neprisijungusi\n- **Scene change** (scenos pasikeitimas): pasikeitė kameros vaizdas\n\n**Patarimai**\n- Iš anksto pažymėti įvykiai, kurie dabar siunčia pranešimus į „Hik-Connect“. Jei nieko nepažymėta, NVR dabar išjungtas: pirmiausia jį įjunkite arba pažymėkite tai, ką naudojate.\n- Pažymėjus įvykį, kuris anksčiau nebuvo įjungtas, įjungus bus pradėti siųsti pranešimai.\n- Įvykis, kurio aptikimas kameroje išjungtas, niekada nesuveikia, todėl jo pažymėjimas nieko nekeičia.\n- Neprisijungusios kameros sąraše nerodomos.",
+        "description": "Pažymėkite įvykius, kurių „Hik-Connect“ pranešimus šis jungiklis turi įjungti ir išjungti. Kiekvienas įrašas yra įvykio tipas ir kamera.\n\n**Tipų reikšmės**\n- **Intrusion** (įsibrovimas): žmogus ar transporto priemonė patenka į zoną (AcuSense, dažniausias pasirinkimas)\n- **Motion** (judesys): bendras judesio aptikimas\n- **Line crossing / Region entrance / Region exiting**: kiti išmanieji įvykiai, tik jei juos naudojate\n- **Tamper** (kameros trikdymas): kamera uždengta ar pasukta\n- **Video loss** (vaizdo praradimas): kamera neprisijungusi\n- **Scene change** (scenos pasikeitimas): pasikeitė kameros vaizdas\n\n**Patarimai**\n- Iš anksto pažymėti įvykiai, kurie dabar siunčia pranešimus į „Hik-Connect“. Jei nieko nepažymėta, NVR dabar išjungtas: pirmiausia jį įjunkite arba pažymėkite tai, ką naudojate.\n- Jei pažymėsite anksčiau neįjungtą įvykį, jo pranešimai bus siunčiami, kai įjungsite jungiklį.\n- Įvykis, kurio aptikimas kameroje išjungtas, niekada nesuveikia, todėl jo pažymėjimas nieko nekeičia.\n- Neprisijungusios kameros sąraše nerodomos.",
         "data": {
           "triggers": "Įvykiai"
         }
@@ -34,7 +34,7 @@
         "title": "Hikvision NVR ryšys",
         "description": "Pakeiskite šio NVR adresą, HTTPS nustatymus ar prisijungimo duomenis.",
         "data": {
-          "host": "Serveris (host)",
+          "host": "Adresas",
           "port": "Prievadas",
           "ssl": "Naudoti HTTPS",
           "verify_ssl": "Tikrinti SSL sertifikatą",
@@ -71,7 +71,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Įvykiai įjungimui / išjungimui",
+        "title": "Kuriuos įvykius įjungti / išjungti",
         "data": {
           "triggers": "Įvykiai"
         }
