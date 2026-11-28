@@ -5,7 +5,7 @@
         "title": "Hikvision NVR",
         "description": "Naudokite atskirą NVR naudotoją su teise „Remote: Parameters Settings“. Prievadas 80 HTTP ir dažniausiai 443 HTTPS.",
         "data": {
-          "host": "Adresas",
+          "host": "Serveris (host)",
           "port": "Prievadas",
           "ssl": "Naudoti HTTPS",
           "verify_ssl": "Tikrinti SSL sertifikatą",
@@ -34,7 +34,7 @@
         "title": "Hikvision NVR ryšys",
         "description": "Pakeiskite šio NVR adresą, HTTPS nustatymus ar prisijungimo duomenis.",
         "data": {
-          "host": "Adresas",
+          "host": "Serveris (host)",
           "port": "Prievadas",
           "ssl": "Naudoti HTTPS",
           "verify_ssl": "Tikrinti SSL sertifikatą",
