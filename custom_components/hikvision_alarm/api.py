@@ -31,6 +31,7 @@ CENTER_BLOCK = (
     "<notificationMethod>center</notificationMethod>\n</EventTriggerNotification>\n"
 )
 TRIGGER_RE = re.compile(r"<EventTrigger\s*>.*?</EventTrigger>", re.S)
+TRIGGER_ID_RE = re.compile(r"[\w-]+")  # ids look like "VMD-1"; they end up in a URL path
 CHALLENGE_RE = re.compile(r'(\w+)=(?:"([^"]*)"|([^\s,]+))')
 
 _HASHES = {
@@ -121,7 +122,7 @@ class HikNvrClient:
         if response.status == 403 or "lowPrivilege" in text:
             raise HikPermissionError("Insufficient NVR user permissions")
         if response.status != 200:
-            raise HikNvrError(f"NVR returned HTTP {response.status}: {text[:200]}")
+            raise HikNvrError(f"NVR returned HTTP {response.status}")
         return text
 
     def _digest(self, method: str, path: str, header: str) -> str:
@@ -193,6 +194,8 @@ class HikNvrClient:
             trigger_id = _tag(block, "id")
             if channel is None or trigger_id is None:
                 continue  # skip IO, disk, network events
+            if not TRIGGER_ID_RE.fullmatch(trigger_id):
+                continue  # never build a request path from an unexpected id
             triggers.append(
                 Trigger(
                     id=trigger_id,
@@ -205,6 +208,8 @@ class HikNvrClient:
 
     async def _set_one(self, trigger_id: str, armed: bool) -> bool:
         """Set the center linkage on one trigger. Returns False if the NVR did not accept it."""
+        if not TRIGGER_ID_RE.fullmatch(trigger_id):
+            return False
         path = f"/ISAPI/Event/triggers/{trigger_id}"
         try:
             xml = await self._request("GET", path)

@@ -17,7 +17,7 @@ from custom_components.hikvision_alarm.api import (
     Trigger,
 )
 
-from .fake_nvr import FakeNvr, FakeSession
+from .fake_nvr import FakeNvr, FakeSession, FakeTrigger
 
 
 def make_client(nvr: FakeNvr, **kwargs) -> tuple[HikNvrClient, FakeSession]:
@@ -278,3 +278,24 @@ async def test_writing_flag_is_set_while_applying() -> None:
     nvr.put_gate.set()
     assert await task == []
     assert not client.writing
+
+
+async def test_unexpected_trigger_ids_are_never_used_in_a_request_path() -> None:
+    nvr = FakeNvr()
+    nvr.triggers.append(FakeTrigger("../../System/factoryReset", "VMD", 1, True))
+    client, _ = make_client(nvr)
+
+    assert "../../System/factoryReset" not in [t.id for t in await client.list_triggers()]
+    assert await client.set_armed(["../../System/factoryReset"], False) == [
+        "../../System/factoryReset"
+    ]
+    assert all(".." not in path for _, path in nvr.requests)
+
+
+async def test_http_error_does_not_echo_the_response_body() -> None:
+    client, _ = make_client(FakeNvr(server_error=True))
+
+    with pytest.raises(HikNvrError) as err:
+        await client.device_info()
+
+    assert "boom" not in str(err.value)
