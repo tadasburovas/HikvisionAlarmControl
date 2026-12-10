@@ -2,6 +2,7 @@
 
 # Hikvision Alarm Control
 
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
 [![Validate](https://github.com/tadasburovas/HikvisionAlarmControl/actions/workflows/validate.yml/badge.svg)](https://github.com/tadasburovas/HikvisionAlarmControl/actions/workflows/validate.yml)
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tadasburovas&repository=HikvisionAlarmControl&category=integration)
 
