@@ -19,7 +19,7 @@ Arms/disarms Hik-Connect push notifications on a Hikvision NVR by adding/removin
 - unique_id = NVR serial; never change entity unique_ids.
 - strings.json = translations/en.json, plus lt.json complete.
 - New code follows the kit conventions; refactor existing code only when asked.
-- Releases via `/ha-release`; never move a pushed tag. Code/README in English; talk to the user in Lithuanian.
+- Releases via `/ha-release`; never move a pushed tag. README and release notes follow `/ha-docs`, English only; talk to the user in Lithuanian.
 
 ## Verify
 `python scripts/check.py --tests` (works on Windows via `scripts/winshim`). CI: hassfest, HACS, ruff, pytest.
