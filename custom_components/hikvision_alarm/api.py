@@ -241,5 +241,9 @@ class HikNvrClient:
                 return await self._set_one(trigger_id, armed)
 
         async with self._lock:
-            results = await asyncio.gather(*(run(i) for i in trigger_ids))
+            # Let every write finish before releasing the lock, even if one of them raises.
+            results = await asyncio.gather(*(run(i) for i in trigger_ids), return_exceptions=True)
+        for result in results:
+            if isinstance(result, BaseException):
+                raise result
         return [i for i, ok in zip(trigger_ids, results, strict=True) if not ok]

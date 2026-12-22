@@ -108,6 +108,17 @@ class HikNvrArmConfigFlow(ConfigFlow, domain=DOMAIN):
             return None, [], {"base": "cannot_connect"}
         return info, triggers, {}
 
+    @callback
+    def _update_and_reload(self, entry: ConfigEntry, data: Mapping[str, Any]) -> None:
+        """Save new connection data and make sure the entry restarts with it.
+
+        A loaded entry reloads itself through its update listener when the data changes. An entry
+        that failed to start has no listener, and unchanged data does not trigger one.
+        """
+        changed = self.hass.config_entries.async_update_entry(entry, data=data)
+        if not changed or not entry.update_listeners:
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -173,9 +184,7 @@ class HikNvrArmConfigFlow(ConfigFlow, domain=DOMAIN):
             if info:
                 await self.async_set_unique_id(info["serial"])
                 self._abort_if_unique_id_mismatch(reason="wrong_device")
-                self.hass.config_entries.async_update_entry(
-                    entry, data={**entry.data, **user_input}
-                )
+                self._update_and_reload(entry, {**entry.data, **user_input})
                 return self.async_abort(reason="reconfigure_successful")
         return self.async_show_form(
             step_id="reconfigure",
@@ -197,7 +206,9 @@ class HikNvrArmConfigFlow(ConfigFlow, domain=DOMAIN):
             data = {**entry.data, **user_input}
             info, _, errors = await self._try_connect(data)
             if info:
-                self.hass.config_entries.async_update_entry(entry, data=data)
+                await self.async_set_unique_id(info["serial"])
+                self._abort_if_unique_id_mismatch(reason="wrong_device")
+                self._update_and_reload(entry, data)
                 return self.async_abort(reason="reauth_successful")
         return self.async_show_form(
             step_id="reauth_confirm",
@@ -223,13 +234,15 @@ class HikNvrArmOptionsFlow(OptionsFlow):
         except HikNvrError:
             return self.async_abort(reason="cannot_connect")
         names = await client.channel_names()
+        selected = selected_triggers(self.config_entry)
+        options = _trigger_options(triggers, names)
+        for trigger_id in selected:  # e.g. an offline camera; without it the form cannot be saved
+            options.setdefault(trigger_id, f"{trigger_id} (not reported by the NVR)")
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
                 {
-                    vol.Required(
-                        CONF_TRIGGERS, default=selected_triggers(self.config_entry)
-                    ): cv.multi_select(_trigger_options(triggers, names))
+                    vol.Required(CONF_TRIGGERS, default=selected): cv.multi_select(options)
                 }
             ),
         )

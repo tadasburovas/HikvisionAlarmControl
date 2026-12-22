@@ -247,6 +247,60 @@ async def test_reauth_wrong_password_shows_error(
     assert entry.data[CONF_PASSWORD] == "secret"
 
 
+async def test_reauth_reloads_an_entry_that_failed_to_start(
+    hass: HomeAssistant, session, entry: MockConfigEntry, nvr: FakeNvr
+) -> None:
+    nvr.password = "new-secret"
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is config_entries.ConfigEntryState.SETUP_ERROR
+    [flow] = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+
+    await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {CONF_USERNAME: "admin", CONF_PASSWORD: "new-secret"}
+    )
+    await hass.async_block_till_done()
+
+    assert entry.state is config_entries.ConfigEntryState.LOADED
+
+
+async def test_reauth_with_unchanged_credentials_reloads(
+    hass: HomeAssistant, session, entry: MockConfigEntry, nvr: FakeNvr
+) -> None:
+    """The permission was fixed on the NVR, the password stayed the same."""
+    nvr.low_privilege = True
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    [flow] = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    nvr.low_privilege = False
+
+    await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {CONF_USERNAME: "admin", CONF_PASSWORD: "secret"}
+    )
+    await hass.async_block_till_done()
+
+    assert entry.state is config_entries.ConfigEntryState.LOADED
+
+
+async def test_reauth_rejects_a_different_nvr(
+    hass: HomeAssistant, session, entry: MockConfigEntry, nvr: FakeNvr
+) -> None:
+    entry.add_to_hass(hass)
+    nvr.serial = "SOMETHING-ELSE"
+    nvr.password = "new-secret"
+    result = await entry.start_reauth_flow(hass)
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_USERNAME: "admin", CONF_PASSWORD: "new-secret"}
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "wrong_device"
+    assert entry.data[CONF_PASSWORD] == "secret"
+
+
 # ---- options -------------------------------------------------------------------------------
 
 
@@ -273,6 +327,23 @@ async def test_options_flow_aborts_when_nvr_unreachable(
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "cannot_connect"
+
+
+async def test_options_flow_keeps_events_missing_on_the_nvr(
+    hass: HomeAssistant, setup_entry, nvr: FakeNvr
+) -> None:
+    """The events of an offline camera stay selectable, so the form can be saved."""
+    nvr.triggers.remove(nvr.trigger("fielddetection-2"))
+    result = await hass.config_entries.options.async_init(setup_entry.entry_id)
+    options = result["data_schema"].schema[CONF_TRIGGERS].options
+    assert options["fielddetection-2"] == "fielddetection-2 (not reported by the NVR)"
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_TRIGGERS: ["VMD-1", "fielddetection-2"]}
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert setup_entry.options[CONF_TRIGGERS] == ["VMD-1", "fielddetection-2"]
 
 
 # ---- helpers -------------------------------------------------------------------------------

@@ -20,6 +20,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
+from custom_components.hikvision_alarm.api import HikNvrError
 from custom_components.hikvision_alarm.const import DOMAIN
 
 from .conftest import SWITCH_ENTITY
@@ -46,7 +47,8 @@ async def test_registry_entries(hass: HomeAssistant, setup_entry, nvr: FakeNvr) 
     entity = er.async_get(hass).async_get(SWITCH_ENTITY)
     assert entity.unique_id == f"{nvr.serial}_hikconnect_notifications"
 
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, nvr.serial)})
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), setup_entry.entry_id)
+    assert device.identifiers == {(DOMAIN, nvr.serial)}
     assert device.manufacturer == "Hikvision"
     assert device.model == nvr.model
     assert device.sw_version == nvr.firmware
@@ -116,7 +118,6 @@ async def test_nvr_error_is_reported_and_state_recovers(
     hass: HomeAssistant, setup_entry, nvr: FakeNvr
 ) -> None:
     client = hass.data[DOMAIN][setup_entry.entry_id].client
-    from custom_components.hikvision_alarm.api import HikNvrError
 
     with (
         patch.object(client, "set_armed", AsyncMock(side_effect=HikNvrError("offline"))),
@@ -166,4 +167,60 @@ async def test_unreachable_nvr_raises_nvr_error(
     nvr.raise_exc = aiohttp.ClientConnectionError("unplugged")
 
     with pytest.raises(HomeAssistantError):
+        await _call(hass, SERVICE_TURN_OFF)
+
+
+async def test_quick_off_then_on_reports_no_false_failure(
+    hass: HomeAssistant, setup_entry, nvr: FakeNvr
+) -> None:
+    """The second request must not start writing before the first one was read back."""
+    client = hass.data[DOMAIN][setup_entry.entry_id].client
+    list_triggers = client.list_triggers
+
+    async def slow_list():
+        for _ in range(50):
+            await asyncio.sleep(0)
+        return await list_triggers()
+
+    nvr.put_gate = asyncio.Event()
+    with patch.object(client, "list_triggers", slow_list):
+        off = hass.async_create_task(_call(hass, SERVICE_TURN_OFF))
+        await asyncio.sleep(0.01)
+        on = hass.async_create_task(_call(hass, SERVICE_TURN_ON))
+        await asyncio.sleep(0.01)
+        assert hass.states.get(SWITCH_ENTITY).state == STATE_ON  # the latest request is shown
+        nvr.put_gate.set()
+        assert await asyncio.gather(off, on, return_exceptions=True) == [None, None]
+
+    assert hass.states.get(SWITCH_ENTITY).state == STATE_ON
+    assert nvr.armed_ids() == ["VMD-1", "fielddetection-1", "fielddetection-2"]
+
+
+async def test_failed_read_back_is_not_reported_as_failed_write(
+    hass: HomeAssistant, setup_entry, nvr: FakeNvr
+) -> None:
+    client = hass.data[DOMAIN][setup_entry.entry_id].client
+
+    with (
+        patch.object(client, "list_triggers", AsyncMock(side_effect=HikNvrError("offline"))),
+        pytest.raises(HomeAssistantError, match="could not be verified.*offline"),
+    ):
+        await _call(hass, SERVICE_TURN_OFF)
+
+    assert nvr.armed_ids() == []
+
+
+async def test_events_missing_on_the_nvr_are_listed(
+    hass: HomeAssistant, setup_entry, nvr: FakeNvr
+) -> None:
+    """The NVR does not return the events of an offline camera."""
+    nvr.triggers.remove(nvr.trigger("fielddetection-2"))
+    await hass.data[DOMAIN][setup_entry.entry_id].async_refresh()
+    await hass.async_block_till_done()
+
+    state = hass.states.get(SWITCH_ENTITY)
+    assert state.state == STATE_ON
+    assert state.attributes["missing_events"] == ["fielddetection-2"]
+
+    with pytest.raises(HomeAssistantError, match="Disarm failed for: fielddetection-2"):
         await _call(hass, SERVICE_TURN_OFF)

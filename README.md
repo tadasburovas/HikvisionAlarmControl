@@ -87,9 +87,9 @@ Host, port, credentials and the HTTPS options can be changed with **Reconfigure*
 
 | Entity | Type | Description | Default |
 |---|---|---|---|
-| Hik-Connect notifications | switch | On = armed. Attributes: `armed_events`, `disarmed_events`, `partial` | ✅ |
+| Hik-Connect notifications | switch | On = armed. Attributes: `armed_events`, `disarmed_events`, `missing_events`, `partial` | ✅ |
 
-The entity id is `switch.<nvr>_hik_connect_notifications`. If only some of the selected events are armed, the state is *unknown* and `partial` is `true`.
+The entity id is `switch.<nvr>_hik_connect_notifications`. If only some of the selected events are armed, the state is *unknown* and `partial` is `true`. `missing_events` lists selected events the NVR does not report right now, usually because the camera is offline.
 
 ## Data updates
 
@@ -129,7 +129,7 @@ automation:
 
 - **Motion events reach Home Assistant only while armed.** The NVR's event stream (`alertStream`, used by e.g. `hikvision_next`) is fed by the same *Notify Surveillance Center* linkage, so disarming silences it too. Use another source if you need motion sensors while disarmed.
 - The event list contains **every per-channel event the NVR has**, whether or not that detection is enabled on the camera. Arming an event whose detection is off adds the linkage, but no notifications come because the event never fires.
-- Cameras that are offline on the NVR are not returned by it and do not appear in the event list.
+- Cameras that are offline on the NVR are not returned by it and do not appear in the event list. Events you already selected stay selected, but switching reports an error for them until the camera is back.
 
 ## Troubleshooting
 
